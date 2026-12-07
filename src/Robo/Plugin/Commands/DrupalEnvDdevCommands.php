@@ -24,6 +24,7 @@ class DrupalEnvDdevCommands extends DrupalEnvCommandsBase
      * Run this to kick off once.
      *
      * @command drupal-env-ddev:enable-scaffold
+     * @hidden
      */
     public function enableScaffoldCommand(SymfonyStyle $io): void
     {
