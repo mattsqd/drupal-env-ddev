@@ -669,4 +669,51 @@ class DdevEnvironment extends Environment implements SupportsXdebugOnByDefault, 
         $this->say("Finished creating your new environment. Please change to the directory ../$target_dir_name first. It is ready to be started.");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * Uses a DDEV snapshot. The $dir is ignored.
+     */
+    public function dbBackup(SymfonyStyle $io, string $id, string $dir = ''): void
+    {
+        $command = 'ddev snapshot --name=' . escapeshellarg($id);
+        if (!$this->taskExec($command)->run()->wasSuccessful()) {
+            throw new \RuntimeException("Unable to back up the database, the command failed: $command");
+        }
+        $io->success("Database backed up to DDEV snapshot $id.");
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * Uses a DDEV snapshot. The $dir is ignored.
+     */
+    public function dbRestore(SymfonyStyle $io, string $id, string $dir = ''): void
+    {
+        $command = 'ddev snapshot restore --skip-hooks ' . escapeshellarg($id);
+        if (!$this->taskExec($command)->run()->wasSuccessful()) {
+            throw new \RuntimeException("Unable to restore the database, the command failed: $command");
+        }
+        // Hooks were skipped, so remove the settings.php changes by hand.
+        $command = './robo.sh denv:remove-settings-php-changes';
+        if (!$this->taskExec($command)->run()->wasSuccessful()) {
+            throw new \RuntimeException("Database restored, but the command failed: $command");
+        }
+        $io->success("Database restored from DDEV snapshot $id.");
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * Uses a DDEV snapshot. The $dir is ignored.
+     */
+    public function dbDelete(SymfonyStyle $io, string $id, string $dir = ''): void
+    {
+        $command = 'ddev snapshot --cleanup -y --name=' . escapeshellarg($id);
+        if (!$this->taskExec($command)->run()->wasSuccessful()) {
+            throw new \RuntimeException("Unable to delete the database backup, the command failed: $command");
+        }
+        $io->success("Database backup $id deleted.");
+    }
+
 }
